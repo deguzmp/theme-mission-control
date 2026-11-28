@@ -1,0 +1,11 @@
+{
+  "name": "theme-mission-control",
+  "version": "0.1.0",
+  "description": "Mission control for the Claude desktop app: a navy HUD with live session, cache and usage figures, eight rings that circle as Claude uses its model, agents, memory, skills, files, browser, network and shell, a pulse when something waits on you, and a running log of calls.",
+  "author": {
+    "name": "ByteLvl Dev"
+  },
+  "license": "MIT",
+  "keywords": ["theme", "hud", "mission-control", "desktop"],
+  "types": "./types/index.d.ts"
+}
