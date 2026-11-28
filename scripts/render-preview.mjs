@@ -1,5 +1,5 @@
 // Renders docs/preview.png: a fixed sample of the scene (sceneSvg) drawn by headless Chrome in a 1280x720 window at 1.5x, so 1920x1080.
-// Run it from the repo folder when the look changes:  node docs/render-preview.mjs
+// Run it from the repo folder when the look changes:  node scripts/render-preview.mjs
 // Needs Node 23+ (it runs the TypeScript drawing code as is) and Google Chrome. Draws nothing from a real session.
 
 import { execFileSync } from 'node:child_process'
