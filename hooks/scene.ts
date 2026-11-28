@@ -23,15 +23,15 @@ const STYLE = `
 .expire{animation:expire 1s steps(1) both}
 .arrive{opacity:0;animation:arrive 1s steps(1) both}
 .pulse{animation:pulse 2.4s ease-in-out infinite}
-.wait{transform-box:fill-box;transform-origin:center;animation:wait 1.4s ease-in-out infinite}
-.halo{transform-box:fill-box;transform-origin:center;animation:halo 1.4s ease-out infinite}
+.wait{transform-box:fill-box;transform-origin:center;animation:wait 2.8s ease-in-out infinite}
+.glow{animation:glow 2.8s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes reel{to{transform:translateY(var(--far))}}
 @keyframes expire{to{opacity:0}}
 @keyframes arrive{to{opacity:1}}
 @keyframes pulse{50%{opacity:.55}}
-@keyframes wait{50%{transform:scale(.78);opacity:.6}}
-@keyframes halo{from{transform:scale(1);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes wait{50%{transform:scale(.88);opacity:.7}}
+@keyframes glow{50%{opacity:.45}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}.arrive{opacity:0}}`
 
 /** How far past a sidebar's edge the two components keep, in pixels. */

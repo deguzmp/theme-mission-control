@@ -36,7 +36,7 @@ hooks/stats_monitor/      stats monitor
     resets.ts                 shared: resetCountdown, resetMoment
 hooks/steps_monitor/      steps monitor
   index.ts                  rings + emblem (scaled together), process log under them; STEPS_WIDTH, LOG_GAP
-  emblem.ts                 emblem component: the centre circle, resting, or pulsing (`.halo`, `.wait`) while isWaiting; RADIUS
+  emblem.ts                 emblem component: the centre circle, resting, or pulsing while isWaiting: a soft radial-gradient glow that breathes (`.glow`) and a core (`.wait`); RADIUS, GLOW
   rings/index.ts            progress rings component: SPECS, ORDER (from STATIONS), HIDDEN, radii, nameOf, radiusOf
     ring.ts                   RingSpec; ringArc (dotted ring + spinning arc), ringName
     shell.ts, network.ts, browser.ts, files.ts, skills.ts, memory.ts, agents.ts, model.ts   one RingSpec each: name, spinsSlow; hue comes from RING_COLORS in hooks/stations.ts

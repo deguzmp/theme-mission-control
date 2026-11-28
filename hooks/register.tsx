@@ -19,7 +19,7 @@ import { type Station, backgroundTaskOf, labelOf, shortModel, stationOf, stopped
 const COMMAND = 'theme-mission-control'
 const SCENE = 'mission-control'
 /** Which version of the code is running, as `/theme-mission-control status` reports it. Change it with every change. */
-const BUILD = '2026-11-28.14 mission control'
+const BUILD = '2026-11-28.18 mission control'
 /** How often the usage figures are looked at again; the picture is drawn only when they differ. */
 const POLL_MS = 30_000
 /** How often a lit ring is looked at again, to darken it once its time is over. */
@@ -42,7 +42,7 @@ async function taskEnded($: EngineInterface, task: string, status: LogEntry['sta
 const { theme, problems } = makeColors({
   label: 'Mission Control',
   only: 'dark',
-  roles: { accent: '#3aa8ff', danger: '#ff5a5f', success: '#3ddc84', warning: '#f5b400', pro: '#9b7bff' },
+  roles: { accent: '#3aa8ff', danger: '#e5383b', success: '#3ddc84', warning: '#f5b400', pro: '#9b7bff' },
   dark: {
     gray: {
       anchors: {
