@@ -38,7 +38,7 @@ hooks/steps_monitor/      steps monitor
   index.ts                  rings + emblem (scaled together), process log under them; STEPS_WIDTH, LOG_GAP
   emblem.ts                 emblem component: the centre circle, a core in a soft radial-gradient glow, in three states (`emblemState`): idle (steady blue, `emblem`), running while isWorking (steady yellow, `emblemRunning`), waiting while isWaiting (red, breathing: `.glow` and `.wait`); RADIUS, GLOW, CORE
   rings/index.ts            progress rings component: SPECS, ORDER (from STATIONS), HIDDEN, radii, nameOf, radiusOf
-    ring.ts                   RingSpec; ringArc (dotted ring + spinning arc), ringName
+    ring.ts                   RingSpec; ringArc (dotted ring + spinning arc, in phase with the draw time via spinDelay), ringName; SPIN_S, SLOW_S (lap times STYLE uses)
     shell.ts, network.ts, browser.ts, files.ts, skills.ts, memory.ts, agents.ts, model.ts   one RingSpec each: name, spinsSlow; hue comes from RING_COLORS in hooks/stations.ts
   processLog.ts             process log component: "now" line, rows, folding with +N, LOG_ROWS
 ```
@@ -68,6 +68,7 @@ hooks/steps_monitor/      steps monitor
 | `hooks/emblem.test.ts` | Test: the circle's state (idle, running, waiting wins), its color in each, and that only the waiting circle breathes |
 | `hooks/waiting.test.tsx` | Test: the emblem pulses while a question waits on the person, and rests once it is answered |
 | `hooks/rings.test.tsx` | Test: a shell call lights the Shell ring, name and log row; the ring darkens after `LIT_MS`; the next task resets names; a skill lights Skills (a memory skill lights Memory); an Agent call and a subagent's steps light Agents |
+| `hooks/spin.test.ts` | Test: a spinning arc is drawn in phase with the draw time (normal and slow laps), so a redraw doesn't send it back to its start |
 | `hooks/background.test.tsx` | Tests: a background shell's row and ring stay lit until TaskStop, until its notice, or until `TASK_MAX_MS` passes |
 | `hooks/hooks.json` | Names `register.tsx` as the module |
 | `.claude-plugin/plugin.json` | Manifest (name, version, description, author, keywords, `types`) |
@@ -83,6 +84,7 @@ hooks/steps_monitor/      steps monitor
 - **Redraw from inside a hook.** `refresh($)` must run while the hook's `$` is alive. A timer started by a short hook (a quick tool call) fires after its `$` is gone and fails silently; that once kept the tool rings dark. Long-lived timers go in `session.start` (`$.clock.every`).
 - **Never store `$` in a variable.** The engine refuses to load the module.
 - **Every redraw flashes the backdrop.** Anything that ticks by itself (clock, idle counter, WARM→COLD) is CSS in the SVG, not a redraw. `signature` leaves those out.
+- **Every redraw restarts every CSS animation.** Anything that moves on its own is drawn with a negative `animation-delay` worked out from the draw time, so it picks up where it was: the reels (`reels.ts`) and the spinning arcs (`spinDelay` in `ring.ts`).
 - **The backdrop is pure SVG.** No images, scripts or embedded fonts; under 131,072 characters (`LARGEST` falls back to a plain field). Make call text safe with `esc`.
 - **The backdrop can't see the sidebars.** It fills the whole window under them, so the stats monitor and steps monitor sit at fixed pixel insets (`/theme-mission-control offset-stats-monitor N`, `offset-steps-monitor N`; defaults 300 and 480).
 - **Read `COLORS` when drawing, never when a file loads.** `/theme-mission-control color` changes `COLORS` in place, so a value copied out at load time (a ring's `hue`) never changes. The rings read theirs through a getter. Overrides are kept in `$.store` under `colors`.

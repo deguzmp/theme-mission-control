@@ -45,6 +45,8 @@ export function radiusOf(station: Station): number | undefined {
 
 /** What the rings show: which stations work now, which only through a background task, and which this task used. */
 export type RingState = {
+  /** When the figures were read, ms since epoch: the spinning arcs are drawn in phase with it. */
+  at: number
   active: readonly Station[]
   background: readonly Station[]
   used: readonly Station[]
@@ -55,7 +57,7 @@ export function progressRings(state: RingState): string {
   // The outermost shown ring keeps OUTER_RADIUS; each one in sits RING_STEP closer to the centre.
   const outerFirst = [...SHOWN].reverse().map((spec, i) => ({ spec, radius: OUTER_RADIUS - i * RING_STEP }))
   const arcs = outerFirst
-    .map(({ spec, radius }) => ringArc(spec, radius, state.active.includes(spec.station), state.background.includes(spec.station)))
+    .map(({ spec, radius }) => ringArc(spec, radius, state.active.includes(spec.station), state.background.includes(spec.station), state.at))
     .join('')
   const names = outerFirst
     .map(({ spec, radius }) => ringName(spec, radius, state.used.includes(spec.station), state.active.includes(spec.station)))

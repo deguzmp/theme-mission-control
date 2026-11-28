@@ -19,7 +19,7 @@ import { type Station, backgroundTaskOf, labelOf, shortModel, stationOf, stopped
 const COMMAND = 'theme-mission-control'
 const SCENE = 'mission-control'
 /** Which version of the code is running, as `/theme-mission-control status` reports it. Change it with every change. */
-const BUILD = '2026-11-29.22 mission control'
+const BUILD = '2026-11-29.23 mission control'
 /** How often the usage figures are looked at again; the picture is drawn only when they differ. */
 const POLL_MS = 30_000
 /** How often a lit ring is looked at again, to darken it once its time is over. */

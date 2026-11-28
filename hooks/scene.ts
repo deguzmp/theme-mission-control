@@ -10,6 +10,7 @@ import type { Figures } from './figures'
 import { statsMonitor } from './stats_monitor'
 import { COLORS } from './palette'
 import { STEPS_WIDTH, stepsMonitor } from './steps_monitor'
+import { SLOW_S, SPIN_S } from './steps_monitor/rings/ring'
 import { Ids } from './svg'
 
 /** The app refuses a scene past 131,072 characters; past this, a plain field is drawn instead. */
@@ -17,8 +18,8 @@ const LARGEST = 120_000
 
 /** Every animation in the picture. Reduced motion stops them all, and every part has a still look of its own. */
 const STYLE = `
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.6s linear infinite}
-.slow{animation-duration:2.6s}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin ${SPIN_S}s linear infinite}
+.slow{animation-duration:${SLOW_S}s}
 .reel{animation-name:reel;animation-iteration-count:infinite}
 .expire{animation:expire 1s steps(1) both}
 .arrive{opacity:0;animation:arrive 1s steps(1) both}
