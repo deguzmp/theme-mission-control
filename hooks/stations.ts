@@ -33,11 +33,18 @@ export const ringHue = (station: Station): string => COLORS[RING_COLORS[station]
 /** A task id as the engine writes one, so nothing else (a path, a sentence) is ever taken for one. */
 const taskId = (value: unknown): string | undefined => (typeof value === 'string' && /^[\w-]{1,64}$/.test(value) ? value : undefined)
 
-/** The background task a shell call started, read from its result, or undefined when it ran to its end in the call. */
+/**
+ * The background task a call started, read from its result, or undefined when it ran to its end in the call: a shell
+ * command sent to the background (`backgroundTaskId`), or a subagent launched in the background (`async_launched`, or
+ * `remote_launched`), whose `agentId` its own turn.complete and its notice carry.
+ */
 export function backgroundTaskOf(tool: string, result: unknown): string | undefined {
-  if (!SHELL_TOOLS.has(tool) || typeof result !== 'object' || result === null) return undefined
+  if (typeof result !== 'object' || result === null) return undefined
+  const record = result as Record<string, unknown>
+  if (SHELL_TOOLS.has(tool)) return taskId(record.backgroundTaskId)
+  if (AGENT_LAUNCH_TOOLS.has(tool) && (record.status === 'async_launched' || record.status === 'remote_launched')) return taskId(record.agentId)
 
-  return taskId((result as Record<string, unknown>).backgroundTaskId)
+  return undefined
 }
 
 /** The task a TaskStop call stops: stopping sends no notice, so the call itself closes the task's row. */
@@ -67,6 +74,8 @@ const WEB_TOOLS = new Set(['WebFetch', 'WebSearch'])
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell'])
 /** Handing work to a subagent, a workflow of them, or a message to one already running. */
 const AGENT_TOOLS = new Set(['Agent', 'Task', 'Workflow', 'SendMessage'])
+/** The tools that launch a subagent, whose result may say it runs on in the background. */
+const AGENT_LAUNCH_TOOLS = new Set(['Agent', 'Task'])
 
 const NETWORK_COMMANDS = new Set([
   'curl', 'wget', 'gh', 'ssh', 'scp', 'sftp', 'rsync', 'npx', 'bunx', 'uvx', 'ping',

@@ -57,7 +57,7 @@ hooks/steps_monitor/      steps monitor
 | `hooks/register.tsx` | Engine side only: the app colors (`makeColors`), `LOOK`, the sidebar insets (`layout`, kept in `$.store`), `refresh` (redraw), `begin`/`end` of a call, `taskEnded`, `TASK_MAX_MS`, every hook, the `/theme-mission-control` command, the `Backdrop` render | add a hook or command, change app colors |
 | `hooks/figures.ts` | The `Figures` the scene draws from, `collect` (reads `$.session.usage()` and state; works out `active`, `background` and `isBusy`), `signature` (what counts as a change worth a redraw), `Layout` and its defaults | show a new number (read it here, draw it as a `Stat` under `stats_monitor/`) |
 | `hooks/state.ts` | Every `$.state` value (tally, turn, used, log) and every read or write of them, including background rows (`logBackground`, `settleTask`, `expireTasks`) | keep a new value for the session |
-| `hooks/activity.ts` | Which rings circle now because of a call under way or just ended (`running`, `litUntil`), how many calls run at a station side by side (`runningAt`, which `collect` turns into `arcs`), `LIT_MS`. Background tasks aren't here: they're open rows in the log. Also whether anything waits on the person (`isWaiting`): a permission prompt (`permissionAsked` from `classic.PermissionRequest`, `permissionAnswered` from `tool.run`), or an `AskUserQuestion` / `ExitPlanMode` call while it runs (`ASKING_TOOLS`) | change how long a ring stays lit; change what makes the emblem pulse |
+| `hooks/activity.ts` | Which rings circle now because of a call under way or just ended (`running`, `litUntil`), how many calls run at a station side by side (`runningAt`, which `collect` turns into `arcs`), `LIT_MS`. Background tasks aren't here: they're open rows in the log. Also which agent ids are this session's subagents (`subagentKnown`, `isSubagent`, from `agent.spawn` and background Agent launches) and whose model steps stream now (`subagentStepStarted`/`Ended`), which keeps Agents lit with no arc of its own. Also whether anything waits on the person (`isWaiting`): a permission prompt (`permissionAsked` from `classic.PermissionRequest`, `permissionAnswered` from `tool.run`), or an `AskUserQuestion` / `ExitPlanMode` call while it runs (`ASKING_TOOLS`) | change how long a ring stays lit; change what makes the emblem pulse |
 | `hooks/stations.ts` | `stationOf` (which ring a tool call lights), `labelOf` (its log label, names only), `shortModel`, and background tasks: `backgroundTaskOf`, `stoppedTaskOf`, `taskNotice` | change which ring a tool lights or its label |
 | `types/index.d.ts` | The state contract: `Tally`, `Turn`, `Used`, `LogEntry`, `Log`, declared in `PluginState` | add or change a state value (also `state.ts`) |
 
@@ -71,6 +71,7 @@ hooks/steps_monitor/      steps monitor
 | `hooks/parallel.test.tsx` | Tests: arcs share a ring evenly (shorter past three, at most `MOST_ARCS`); calls side by side circle one arc each; parallel calls to two stations keep both names lit |
 | `hooks/spin.test.ts` | Test: a spinning arc is drawn in phase with the draw time (normal and slow laps), so a redraw doesn't send it back to its start |
 | `hooks/background.test.tsx` | Tests: a background shell's row and ring stay lit until TaskStop, until its notice, or until `TASK_MAX_MS` passes |
+| `hooks/agents.test.tsx` | Test: background subagents keep their rows running and one slow Agents arc each until their own `turn.complete` (a failed one closes as failed) |
 | `hooks/hooks.json` | Names `register.tsx` as the module |
 | `.claude-plugin/plugin.json` | Manifest (name, version, description, author, keywords, `types`) |
 | `README.md` | What the theme shows, how to install it, its commands. Update it when a command or a station changes |
@@ -90,9 +91,11 @@ hooks/steps_monitor/      steps monitor
 - **The backdrop can't see the sidebars.** It fills the whole window under them, so the stats monitor and steps monitor sit at fixed pixel insets (`/theme-mission-control offset-stats-monitor N`, `offset-steps-monitor N`; defaults 300 and 480).
 - **Read `COLORS` when drawing, never when a file loads.** `/theme-mission-control color` changes `COLORS` in place, so a value copied out at load time (a ring's `hue`) never changes. The rings read theirs through a getter. Overrides are kept in `$.store` under `colors`.
 - **Labels hold names only:** a command's description, the last two parts of a path, a host. Never file or page contents.
+- **Only this session's subagents light Agents.** The engine's own loops (compaction, memory) also send `turn.step` with an `agentId`, but no `agent.spawn` names it: their steps light Model, not Agents.
 - **The app's own bookkeeping tools** (`mcp__ccd_*`, `mcp__plugin-authoring__*`) light no ring and log no row.
-- **Background tasks outlive their call.** A shell command sent to the background ends its tool call at once, but its log row keeps `task` and stays `run`, and its ring circles slowly (`spin slow`), until one of three things ends it:
+- **Background tasks outlive their call.** A shell command sent to the background, or a subagent launched in the background (the Agent result's `status: 'async_launched'`, keyed by its `agentId`), ends its tool call at once, but its log row keeps `task` and stays `run`, and its ring circles slowly (`spin slow`), until one of these ends it:
   - its `<task-notification>`, which arrives as a turn's text or a `prompt.submit` with `origin.kind === 'task-notification'`;
+  - for a subagent, its own `turn.complete` (`e.agentId`);
   - a `TaskStop` call naming it, since stopping sends no notice;
   - `TASK_MAX_MS` (3 hours), checked at every poll and every new task.
 

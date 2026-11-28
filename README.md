@@ -28,7 +28,7 @@ Shows the steps Claude takes in the current task.
 - **Stations:**
   - Each ring is one step category: Model, Agents, Memory, Skills, Files, Browser, Network and Shell.
   - A ring circles while Claude works there, with one arc for each call running there at the same time.
-  - A background task (such as a shell command sent to the background) keeps its ring circling slowly, and its log row open, until it finishes.
+  - A background task (such as a shell command or a subagent sent to the background) keeps its ring circling slowly, and its log row open, until it finishes.
 - **Centre Circle:**
   - Glows blue while Claude is idle.
   - Glows yellow while Claude works on a turn.

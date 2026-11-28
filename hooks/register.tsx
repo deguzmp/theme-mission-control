@@ -8,7 +8,19 @@
 import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
 
 import type { LogEntry } from '../types'
-import { callEnded, callStarted, closeCall, isWaiting, openCall, permissionAnswered, permissionAsked } from './activity'
+import {
+  callEnded,
+  callStarted,
+  closeCall,
+  isSubagent,
+  isWaiting,
+  openCall,
+  permissionAnswered,
+  permissionAsked,
+  subagentKnown,
+  subagentStepEnded,
+  subagentStepStarted,
+} from './activity'
 import { DEFAULT_LAYOUT, type Figures, type Layout, NO_FIGURES, collect, signature } from './figures'
 import { makeColors } from './make-colors.js'
 import { COLORS, COLOR_NAMES, type ColorOverrides, DEFAULT_COLORS, applyColors, cleanOverrides, colorName, isHex } from './palette'
@@ -19,7 +31,7 @@ import { type Station, backgroundTaskOf, labelOf, shortModel, stationOf, stopped
 const COMMAND = 'theme-mission-control'
 const SCENE = 'mission-control'
 /** Which version of the code is running, as `/theme-mission-control status` reports it. Change it with every change. */
-const BUILD = '2026-11-29.25 mission control'
+const BUILD = '2026-11-29.26 mission control'
 /** How often the usage figures are looked at again; the picture is drawn only when they differ. */
 const POLL_MS = 30_000
 /** How often a lit ring is looked at again, to darken it once its time is over. */
@@ -284,8 +296,11 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // A subagent's turn ends when it has done its work: a background one's row closes and its arc stops.
   on('turn.complete', async ($, e, next) => {
-    if (e.agentId === undefined) {
+    if (e.agentId !== undefined) {
+      await taskEnded($, e.agentId, e.reason === 'answer' ? 'ok' : 'err')
+    } else {
       try {
         await endTurn($, await $.clock.now())
       } catch {
@@ -297,12 +312,21 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The model ring circles while a model step streams, the main loop's or a subagent's. A subagent's step also
-  // circles the Agents ring (with no row of its own), so it shows a subagent at work, in the background too.
+  // Every subagent this session starts (the Agent tool's, a workflow's), so its steps can be told from the engine's own
+  // loops (compaction, memory), whose ids no spawn names. Nothing here may stop the spawn.
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    if (spawned.agentId !== undefined) subagentKnown(spawned.agentId)
+
+    return spawned
+  })
+
+  // The model ring circles while a model step streams, the main loop's or any agent's. A subagent's step also circles
+  // the Agents ring (with no row or arc of its own), so a subagent shows at work while it thinks, in the background too.
   on('turn.step', async function* ($, e, next) {
-    const isSubagent = e.agentId !== undefined
-    if (isSubagent) {
-      callStarted('agents')
+    const agent = e.agentId !== undefined && isSubagent(e.agentId) ? e.agentId : undefined
+    if (agent !== undefined) {
+      subagentStepStarted(agent)
       await markUsed($, 'agents')
     }
     const label = `${shortModel(e.model)} · step ${e.index + 1}${e.agentId === undefined ? '' : ' · subagent'}`
@@ -313,7 +337,7 @@ export const register: Register = on => {
       status = 'ok'
       return result
     } finally {
-      if (isSubagent) callEnded('agents', started.startedAt)
+      if (agent !== undefined) subagentStepEnded(agent, started.startedAt)
       await end($, 'model', started, status)
     }
   })
@@ -348,8 +372,13 @@ export const register: Register = on => {
       try {
         const ran = await next(e)
         status = ran.deny !== undefined ? 'block' : ran.isError === true ? 'err' : 'ok'
+        // A shell command or a subagent sent to the background: its row stays running, and its ring circles slowly,
+        // until the task ends (its notice, a TaskStop, a subagent's own turn.complete, or TASK_MAX_MS).
         const task = status === 'ok' ? backgroundTaskOf(e.tool, ran.result) : undefined
-        if (task !== undefined) await logBackground($, started.id, task)
+        if (task !== undefined) {
+          if (station === 'agents') subagentKnown(task)
+          await logBackground($, started.id, task)
+        }
         return ran
       } finally {
         await end($, station, started, status)

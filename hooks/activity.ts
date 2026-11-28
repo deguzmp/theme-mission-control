@@ -12,7 +12,37 @@ const litUntil = new Map<Station, number>()
 
 /** The stations whose rings circle at `now`. */
 export function activeAt(now: number): Station[] {
-  return STATIONS.filter(s => (running.get(s) ?? 0) > 0 || (litUntil.get(s) ?? 0) > now)
+  return STATIONS.filter(s => (running.get(s) ?? 0) > 0 || (litUntil.get(s) ?? 0) > now || (s === 'agents' && stepping.size > 0))
+}
+
+// ---- Subagents ------------------------------------------------------------------------------------------------------
+
+// The ids of the subagents this session started (from agent.spawn, or a background Agent launch's result), and the
+// model steps streaming in each now. The engine's own loops (compaction, memory) carry ids that are in neither, so
+// their steps light no Agents ring.
+const subagents = new Set<string>()
+const stepping = new Map<string, number>()
+
+/** A subagent started under `id`: its model steps light the Agents ring from now on. */
+export const subagentKnown = (id: string): void => void subagents.add(id)
+
+/** Whether `id` names a subagent this session started, not one of the engine's own loops. */
+export const isSubagent = (id: string): boolean => subagents.has(id)
+
+/**
+ * A model step of subagent `id` started: the Agents ring circles while it streams. It adds no arc: the subagent's
+ * running Agent call, or its open background row, is its arc.
+ */
+export function subagentStepStarted(id: string): void {
+  stepping.set(id, (stepping.get(id) ?? 0) + 1)
+}
+
+/** A model step of subagent `id` that started at `startedAt` ended: the ring keeps circling for what is left of LIT_MS. */
+export function subagentStepEnded(id: string, startedAt: number): void {
+  const left = (stepping.get(id) ?? 0) - 1
+  if (left > 0) stepping.set(id, left)
+  else stepping.delete(id)
+  litUntil.set('agents', Math.max(litUntil.get('agents') ?? 0, startedAt + LIT_MS))
 }
 
 /** How many calls are at work on `station` now, side by side: one arc circles its ring for each. */

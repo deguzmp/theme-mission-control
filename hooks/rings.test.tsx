@@ -76,6 +76,7 @@ async function started($: Parameters<TestBody>[0], on: Parameters<TestBody>[1]) 
   on('turn.step', async function* (_, e) {
     return { turnId: e.turnId, index: e.index, answer: '', toolUses: [] } as never
   })
+  on('agent.spawn', () => ({ model: 'claude-haiku-5-5', agentId: 'agent-1' }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.turn.start({ turnId: 't1', prompt: 'build it' } as never)
 
@@ -128,10 +129,19 @@ test('handing work to a subagent and its steps light the Agents ring; the main l
   expect(source).toMatch(new RegExp(`class="spin slow" r="${radiusOf('agents')}"`))
   expect(source).toMatch(/>Agents<\/text><text [^>]*>Survey the hooks<\/text>/)
 
-  // A subagent working in the background: each of its steps circles the ring again.
+  // A loop no spawn named (the engine's own: compaction, memory) lights the Model ring but not Agents.
   await settle()
   await $.turn.start({ turnId: 't2', prompt: 'again' } as never)
   expect(await draw()).toMatch(dim('Agents'))
+  await step('engine-compact')
+  source = await draw()
+  expect(source).toMatch(lit('model'))
+  expect(source).toMatch(dim('Agents'))
+
+  // A subagent this session spawned: each of its steps circles the ring again.
+  await settle()
+  await $.turn.start({ turnId: 't3', prompt: 'again' } as never)
+  await $.agent.spawn({ subagentType: 'Explore', prompt: 'look', description: 'Survey' } as never)
   await step('agent-1')
   source = await draw()
   expect(source).toMatch(lit('agents'))
