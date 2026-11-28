@@ -1,0 +1,15 @@
+{
+    "name": "theme-mission-control",
+    "owner": {
+        "name": "deguzmp"
+    },
+    "metadata": {
+        "description": "Mission Control, a two-monitor HUD theme for the Claude desktop app."
+    },
+    "plugins": [
+        {
+            "name": "theme-mission-control",
+            "source": "./"
+        }
+    ]
+}

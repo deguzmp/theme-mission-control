@@ -71,6 +71,8 @@ hooks/steps_monitor/      steps monitor
 | `hooks/hooks.json` | Names `register.tsx` as the module |
 | `.claude-plugin/plugin.json` | Manifest (name, version, description, author, keywords, `types`) |
 | `README.md` | What the theme shows, how to install it, its commands. Update it when a command or a station changes |
+| `docs/preview.png` | The 16:9 preview (1920×1080) shown in the README and on buildwithclaude.com: a sample `sceneSvg` rendered in a headless browser. Render it again when the look changes |
+| `.claude-plugin/marketplace.json` | Marketplace manifest, so `/plugin marketplace add deguzmp/theme-mission-control` works |
 | `LICENSE` | MIT |
 | `.gitignore`, `.gitattributes` | What git leaves out (engine-written types, local settings, secrets, OS and editor files); LF line endings |
 | `hooks/make-colors.js`, `.d.ts` | The app's color helper, copied in unchanged. Don't edit; recopy when the build updates |
