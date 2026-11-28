@@ -25,21 +25,41 @@ export const SLOW_S = 2.6
  */
 export const spinDelay = (at: number, lapSeconds: number): number => round(((at / 1000) % lapSeconds + lapSeconds) % lapSeconds)
 
-/** A ring, around (0, 0): dotted and dim while idle; while active, a track and an arc that circles, in phase at `at`. */
-export function ringArc(spec: RingSpec, radius: number, isActive: boolean, isBackground: boolean, at: number): string {
+/** The most arcs one ring shows, however many calls run at its station side by side. */
+export const MOST_ARCS = 6
+/** One arc's share of the ring while it circles alone; a crowded ring shares SHARED_SPAN between its arcs instead. */
+const ARC_SPAN = 0.22
+const SHARED_SPAN = 0.8
+
+/**
+ * The dash pattern for `count` arcs spaced evenly around a ring `around` long: each ARC_SPAN of the ring, shorter once
+ * they would crowd. The pattern repeats `count` times in one lap, so one circle draws them all and they circle together.
+ */
+export function arcDashes(around: number, count: number): string {
+  const n = Math.min(MOST_ARCS, Math.max(1, Math.floor(count)))
+  const arc = around * Math.min(ARC_SPAN, SHARED_SPAN / n)
+  // A single arc's gap is a whole lap, so it never repeats.
+  return n === 1 ? `${round(arc)} ${round(around)}` : `${round(arc)} ${round(around / n - arc)}`
+}
+
+/**
+ * A ring, around (0, 0): dotted and dim while idle; while active, a track and `count` arcs that circle, one for each
+ * call (or background task) at work there side by side, in phase at `at`.
+ */
+export function ringArc(spec: RingSpec, radius: number, isActive: boolean, isBackground: boolean, at: number, count = 1): string {
   const idle = `<circle r="${radius}" fill="none" stroke="${COLORS.ring}" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/>`
   if (!isActive) return idle
   const color = spec.hue
   const around = 2 * Math.PI * radius
-  const arc = round(around * 0.22)
+  const dashes = arcDashes(around, count)
   const isSlow = spec.spinsSlow || isBackground
   const spin = isSlow ? 'spin slow' : 'spin'
   const phase = `style="animation-delay:-${spinDelay(at, isSlow ? SLOW_S : SPIN_S)}s"`
 
   return (
     `<circle r="${radius}" fill="none" stroke="${color}" stroke-opacity=".28" stroke-width="1.5"/>` +
-    `<circle class="${spin}" r="${radius}" ${phase} fill="none" stroke="${color}" stroke-opacity=".25" stroke-width="9" stroke-dasharray="${arc} ${round(around)}" stroke-linecap="round"/>` +
-    `<circle class="${spin}" r="${radius}" ${phase} fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${arc} ${round(around)}" stroke-linecap="round"/>`
+    `<circle class="${spin}" r="${radius}" ${phase} fill="none" stroke="${color}" stroke-opacity=".25" stroke-width="9" stroke-dasharray="${dashes}" stroke-linecap="round"/>` +
+    `<circle class="${spin}" r="${radius}" ${phase} fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${dashes}" stroke-linecap="round"/>`
   )
 }
 

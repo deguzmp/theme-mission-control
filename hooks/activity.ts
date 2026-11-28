@@ -15,6 +15,9 @@ export function activeAt(now: number): Station[] {
   return STATIONS.filter(s => (running.get(s) ?? 0) > 0 || (litUntil.get(s) ?? 0) > now)
 }
 
+/** How many calls are at work on `station` now, side by side: one arc circles its ring for each. */
+export const runningAt = (station: Station): number => running.get(station) ?? 0
+
 /** A call to `station` started. */
 export function callStarted(station: Station): void {
   running.set(station, (running.get(station) ?? 0) + 1)

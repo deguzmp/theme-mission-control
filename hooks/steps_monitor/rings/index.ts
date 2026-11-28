@@ -49,6 +49,8 @@ export type RingState = {
   at: number
   active: readonly Station[]
   background: readonly Station[]
+  /** How many arcs circle each active ring: one a call at work there side by side. Missing means one. */
+  arcs: Readonly<Partial<Record<Station, number>>>
   used: readonly Station[]
 }
 
@@ -57,7 +59,7 @@ export function progressRings(state: RingState): string {
   // The outermost shown ring keeps OUTER_RADIUS; each one in sits RING_STEP closer to the centre.
   const outerFirst = [...SHOWN].reverse().map((spec, i) => ({ spec, radius: OUTER_RADIUS - i * RING_STEP }))
   const arcs = outerFirst
-    .map(({ spec, radius }) => ringArc(spec, radius, state.active.includes(spec.station), state.background.includes(spec.station), state.at))
+    .map(({ spec, radius }) => ringArc(spec, radius, state.active.includes(spec.station), state.background.includes(spec.station), state.at, state.arcs[spec.station] ?? 1))
     .join('')
   const names = outerFirst
     .map(({ spec, radius }) => ringName(spec, radius, state.used.includes(spec.station), state.active.includes(spec.station)))

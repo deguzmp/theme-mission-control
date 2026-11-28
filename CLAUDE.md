@@ -38,7 +38,7 @@ hooks/steps_monitor/      steps monitor
   index.ts                  rings + emblem (scaled together), process log under them; STEPS_WIDTH, LOG_GAP
   emblem.ts                 emblem component: the centre circle, a core in a soft radial-gradient glow, in three states (`emblemState`): idle (steady blue, `emblem`), running while isWorking (steady yellow, `emblemRunning`), waiting while isWaiting (red, breathing: `.glow` and `.wait`); RADIUS, GLOW, CORE
   rings/index.ts            progress rings component: SPECS, ORDER (from STATIONS), HIDDEN, radii, nameOf, radiusOf
-    ring.ts                   RingSpec; ringArc (dotted ring + spinning arc, in phase with the draw time via spinDelay), ringName; SPIN_S, SLOW_S (lap times STYLE uses)
+    ring.ts                   RingSpec; ringArc (dotted ring + spinning arcs, one a parallel call via arcDashes, MOST_ARCS; in phase with the draw time via spinDelay), ringName; SPIN_S, SLOW_S (lap times STYLE uses)
     shell.ts, network.ts, browser.ts, files.ts, skills.ts, memory.ts, agents.ts, model.ts   one RingSpec each: name, spinsSlow; hue comes from RING_COLORS in hooks/stations.ts
   processLog.ts             process log component: "now" line, rows, folding with +N, LOG_ROWS
 ```
@@ -57,7 +57,7 @@ hooks/steps_monitor/      steps monitor
 | `hooks/register.tsx` | Engine side only: the app colors (`makeColors`), `LOOK`, the sidebar insets (`layout`, kept in `$.store`), `refresh` (redraw), `begin`/`end` of a call, `taskEnded`, `TASK_MAX_MS`, every hook, the `/theme-mission-control` command, the `Backdrop` render | add a hook or command, change app colors |
 | `hooks/figures.ts` | The `Figures` the scene draws from, `collect` (reads `$.session.usage()` and state; works out `active`, `background` and `isBusy`), `signature` (what counts as a change worth a redraw), `Layout` and its defaults | show a new number (read it here, draw it as a `Stat` under `stats_monitor/`) |
 | `hooks/state.ts` | Every `$.state` value (tally, turn, used, log) and every read or write of them, including background rows (`logBackground`, `settleTask`, `expireTasks`) | keep a new value for the session |
-| `hooks/activity.ts` | Which rings circle now because of a call under way or just ended (`running`, `litUntil`), `LIT_MS`. Background tasks aren't here: they're open rows in the log. Also whether anything waits on the person (`isWaiting`): a permission prompt (`permissionAsked` from `classic.PermissionRequest`, `permissionAnswered` from `tool.run`), or an `AskUserQuestion` / `ExitPlanMode` call while it runs (`ASKING_TOOLS`) | change how long a ring stays lit; change what makes the emblem pulse |
+| `hooks/activity.ts` | Which rings circle now because of a call under way or just ended (`running`, `litUntil`), how many calls run at a station side by side (`runningAt`, which `collect` turns into `arcs`), `LIT_MS`. Background tasks aren't here: they're open rows in the log. Also whether anything waits on the person (`isWaiting`): a permission prompt (`permissionAsked` from `classic.PermissionRequest`, `permissionAnswered` from `tool.run`), or an `AskUserQuestion` / `ExitPlanMode` call while it runs (`ASKING_TOOLS`) | change how long a ring stays lit; change what makes the emblem pulse |
 | `hooks/stations.ts` | `stationOf` (which ring a tool call lights), `labelOf` (its log label, names only), `shortModel`, and background tasks: `backgroundTaskOf`, `stoppedTaskOf`, `taskNotice` | change which ring a tool lights or its label |
 | `types/index.d.ts` | The state contract: `Tally`, `Turn`, `Used`, `LogEntry`, `Log`, declared in `PluginState` | add or change a state value (also `state.ts`) |
 
@@ -68,6 +68,7 @@ hooks/steps_monitor/      steps monitor
 | `hooks/emblem.test.ts` | Test: the circle's state (idle, running, waiting wins), its color in each, and that only the waiting circle breathes |
 | `hooks/waiting.test.tsx` | Test: the emblem pulses while a question waits on the person, and rests once it is answered |
 | `hooks/rings.test.tsx` | Test: a shell call lights the Shell ring, name and log row; the ring darkens after `LIT_MS`; the next task resets names; a skill lights Skills (a memory skill lights Memory); an Agent call and a subagent's steps light Agents |
+| `hooks/parallel.test.tsx` | Tests: arcs share a ring evenly (shorter past three, at most `MOST_ARCS`); calls side by side circle one arc each; parallel calls to two stations keep both names lit |
 | `hooks/spin.test.ts` | Test: a spinning arc is drawn in phase with the draw time (normal and slow laps), so a redraw doesn't send it back to its start |
 | `hooks/background.test.tsx` | Tests: a background shell's row and ring stay lit until TaskStop, until its notice, or until `TASK_MAX_MS` passes |
 | `hooks/hooks.json` | Names `register.tsx` as the module |

@@ -9,7 +9,9 @@ import type { Station } from './stations'
 
 const TALLY = { plugin: 'theme-mission-control', key: 'tally' } as const
 const TURN = { plugin: 'theme-mission-control', key: 'turn' } as const
-const USED = { plugin: 'theme-mission-control', key: 'used' } as const
+/** The stations this task used. Written with `update` too: calls to two stations side by side would otherwise each
+ * read the old list and the second write would drop the first's station. */
+const USED = atom({ plugin: 'theme-mission-control', key: 'used' } as const, { stations: [] } as Used)
 /** The log under the rings. Written with `update`, which retries on a clash, since calls run side by side. */
 const LOG = atom({ plugin: 'theme-mission-control', key: 'log' } as const, { entries: [] } as Log)
 
@@ -29,7 +31,7 @@ export async function readTurn($: EngineInterface): Promise<Turn | undefined> {
 /** A task starts: it is under way from `now`, and no station is lit for it yet. */
 export async function startTurn($: EngineInterface, now: number): Promise<void> {
   await $.state.set(TURN, { startedAt: now } satisfies Turn)
-  await $.state.set(USED, { stations: [] } satisfies Used)
+  await update($, USED, () => ({ stations: [] }))
 }
 
 /** A task ends at `now`: how long it took, and when, for LAST and IDLE. */
@@ -43,14 +45,13 @@ export async function endTurn($: EngineInterface, now: number): Promise<void> {
 // ---- The stations this task used ----------------------------------------------------------------------------------
 
 export async function readUsed($: EngineInterface): Promise<Station[]> {
-  return (await $.state.get(USED)).value?.stations ?? []
+  return (await read($, USED)).stations
 }
 
 /** Marks a station as used in this task, so its name stays lit until the next task starts. Never throws. */
 export async function markUsed($: EngineInterface, station: Station): Promise<void> {
   try {
-    const used = await readUsed($)
-    if (!used.includes(station)) await $.state.set(USED, { stations: [...used, station] } satisfies Used)
+    await update($, USED, used => (used.stations.includes(station) ? used : { stations: [...used.stations, station] }))
   } catch {
     // The name lights at the next call to that station instead.
   }

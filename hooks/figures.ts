@@ -4,7 +4,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { LogEntry } from '../types'
-import { activeAt, isWaiting } from './activity'
+import { activeAt, isWaiting, runningAt } from './activity'
 import { readLog, readTally, readTurn, readUsed } from './state'
 import { STATIONS, type Station } from './stations'
 
@@ -23,6 +23,8 @@ export type Figures = {
   active: readonly Station[]
   /** The stations at work only through a background task: their rings circle slowly. */
   background: readonly Station[]
+  /** How many arcs circle each active station's ring: one a call or background task at work there side by side, at least one. */
+  arcs: Readonly<Partial<Record<Station, number>>>
   /** Whether something waits on the person: a permission prompt, a question or a plan to approve. The circle pulses. */
   isWaiting: boolean
   /** Whether a ring is lit by a call under way or just ended (not only by background tasks): it darkens on a timer. */
@@ -46,6 +48,7 @@ export const NO_FIGURES: Figures = {
   layout: DEFAULT_LAYOUT,
   active: [],
   background: [],
+  arcs: {},
   isBusy: false,
   isWaiting: false,
   used: [],
@@ -77,13 +80,18 @@ export async function collect($: EngineInterface, layout: Layout): Promise<Figur
   const used = await readUsed($)
   const log = await readLog($)
   const busy = activeAt(now)
-  const tasks = new Set(log.filter(x => x.task !== undefined && x.status === 'run').map(x => x.station))
+  const openTasks = log.filter(x => x.task !== undefined && x.status === 'run').map(x => x.station)
+  const tasks = new Set(openTasks)
+  const active = STATIONS.filter(s => busy.includes(s) || tasks.has(s))
+  // A ring lit only by a call that just ended still shows one arc.
+  const arcs = Object.fromEntries(active.map(s => [s, Math.max(1, runningAt(s) + openTasks.filter(t => t === s).length)]))
 
   return {
     at: now,
     layout,
-    active: STATIONS.filter(s => busy.includes(s) || tasks.has(s)),
+    active,
     background: STATIONS.filter(s => tasks.has(s) && !busy.includes(s)),
+    arcs,
     isBusy: busy.length > 0,
     isWaiting: isWaiting(),
     used: STATIONS.filter(s => used.includes(s)),
@@ -105,6 +113,7 @@ export const signature = (f: Figures): string =>
     f.layout,
     f.active,
     f.background,
+    f.active.map(s => f.arcs[s] ?? 1),
     f.used,
     f.isWaiting,
     f.log.map(x => `${x.id}:${x.status}`),

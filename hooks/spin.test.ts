@@ -10,7 +10,7 @@ function delayOf(source: string, station: Parameters<typeof radiusOf>[0]): numbe
 }
 
 const rings = (at: number, active: Parameters<typeof radiusOf>[0][], background: Parameters<typeof radiusOf>[0][] = []) =>
-  progressRings({ at, active, background, used: [] })
+  progressRings({ at, active, background, arcs: {}, used: [] })
 
 test('a spinning arc carries on from where it stood at each redraw instead of starting over', () => {
   // Drawn 0.4 s apart, the Shell arc is drawn 0.4 s further into its lap, so a redraw doesn't send it back to the start.
