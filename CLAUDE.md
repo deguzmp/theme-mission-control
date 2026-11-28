@@ -75,7 +75,8 @@ hooks/steps_monitor/      steps monitor
 | `hooks/hooks.json` | Names `register.tsx` as the module |
 | `.claude-plugin/plugin.json` | Manifest (name, version, description, author, keywords, `types`) |
 | `README.md` | What the theme shows, how to install it, its commands. Update it when a command or a station changes |
-| `docs/preview.png` | The 16:9 preview (1920×1080) shown in the README and on buildwithclaude.com: a sample `sceneSvg` rendered in a headless browser. Render it again when the look changes |
+| `docs/preview.png` | The 16:9 preview (1920×1080) shown in the README and on buildwithclaude.com: a sample `sceneSvg` rendered in a headless browser. Render it again when the look changes: `node docs/render-preview.mjs` |
+| `docs/render-preview.mjs` | Draws `docs/preview.png`: a fixed sample of figures through `sceneSvg`, screenshotted by headless Chrome (1280×720 at 1.5×). Needs Node 23+ and Chrome (or `CHROME` set to its path). Change the sample there to show something new |
 | `.claude-plugin/marketplace.json` | Marketplace manifest, so `/plugin marketplace add deguzmp/theme-mission-control` works |
 | `LICENSE` | MIT |
 | `.gitignore`, `.gitattributes` | What git leaves out (engine-written types, local settings, secrets, OS and editor files); LF line endings |
