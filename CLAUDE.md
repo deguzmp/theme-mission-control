@@ -6,6 +6,22 @@ A Claude desktop app theme (a mod): a navy backdrop with a HUD of session figure
 
 This repository is the one working copy. Edit it here, never in a copy under `~/.claude/dev-mods` or `~/.claude/plugins/cache`.
 
+## Branches: work on `test`, ship from `main`
+
+`main` is what `/plugin install` gives people, kept as slim as possible: only what the theme runs, plus README, LICENSE, the manifests and the preview image. The development files live on `test` only: every `hooks/*.test.ts(x)`, this `CLAUDE.md`, and `scripts/`.
+
+- **Work on `test`.** Make and check every change there (`claude plugin validate .`, `claude plugin test .`), and commit it there.
+- **Release by merging `test` into `main`, then dropping the development files:**
+  ```
+  git checkout main
+  git merge --no-commit test
+  git rm -r -q --ignore-unmatch CLAUDE.md scripts "hooks/*.test.ts" "hooks/*.test.tsx"
+  git commit
+  git checkout test
+  ```
+  A test changed on `test` since the last release shows as a modify/delete conflict on `main`: the `git rm` above settles it (keep it deleted). A new test file arrives with the merge: the `git rm` drops it too. Check `git ls-files` on `main` lists no test, no `CLAUDE.md`, no `scripts/` before pushing. Checking out `test` again brings the files back.
+- **Never merge `main` into `test`:** it would delete the tests there. A fix made straight on `main` goes to `test` with `git cherry-pick`.
+
 ## File map
 
 Paths are relative to this folder.
@@ -76,7 +92,7 @@ hooks/steps_monitor/      steps monitor
 | `.claude-plugin/plugin.json` | Manifest (name, version, description, author, keywords, `types`) |
 | `README.md` | What the theme shows, how to install it, its commands. Update it when a command or a station changes |
 | `docs/preview.png` | The 16:9 preview (1920×1080) shown in the README and on buildwithclaude.com: a sample `sceneSvg` rendered in a headless browser. Render it again when the look changes: `node scripts/render-preview.mjs` |
-| `scripts/render-preview.mjs` | Draws `docs/preview.png`: a fixed sample of figures through `sceneSvg`, screenshotted by headless Chrome (1280×720 at 1.5×). Needs Node 23+ and Chrome (or `CHROME` set to its path). Change the sample there to show something new |
+| `scripts/render-preview.mjs` | (`test` only) Draws `docs/preview.png`: a fixed sample of figures through `sceneSvg`, screenshotted by headless Chrome (1280×720 at 1.5×). Needs Node 23+ and Chrome (or `CHROME` set to its path). Change the sample there to show something new |
 | `.claude-plugin/marketplace.json` | Marketplace manifest, so `/plugin marketplace add deguzmp/theme-mission-control` works |
 | `LICENSE` | MIT |
 | `.gitignore`, `.gitattributes` | What git leaves out (engine-written types, local settings, secrets, OS and editor files); LF line endings |

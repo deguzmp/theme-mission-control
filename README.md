@@ -71,12 +71,7 @@ The backdrop can't see the app's sidebars, so if a sidebar covers part of the HU
 
 ## Development
 
-`CLAUDE.md` holds the file map and the rules that aren't obvious from the code. To check a change:
-
-```
-claude plugin validate .
-claude plugin test .
-```
+`main` holds only what the theme needs to run, so an install stays small. The tests, the developer notes (`CLAUDE.md`) and the script that renders the preview live on the [`test`](https://github.com/deguzmp/theme-mission-control/tree/test) branch: work there, check a change with `claude plugin validate .` and `claude plugin test .`, then merge it into `main`.
 
 ## License
 
