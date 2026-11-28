@@ -45,8 +45,11 @@ Themes draw only in the Claude desktop app. In the terminal and in editors, the 
 ## Install
 
 ```
-/plugin install theme-mission-control --marketplace deguzmp/theme-mission-control
+/plugin marketplace add deguzmp/theme-mission-control
+/plugin install theme-mission-control@theme-mission-control
 ```
+
+Then start a new session, or run `/reload-plugins`, so it loads.
 
 To try a local copy instead, name its folder in `CLAUDE_CODE_PLUGIN_DIRS`.
 

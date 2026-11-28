@@ -1,6 +1,6 @@
 {
   "name": "theme-mission-control",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mission control for the Claude desktop app, in two monitors on a navy backdrop. The Stats Monitor shows what you have left: context, cost, cache warmth, and your 5-hour and 7-day limits with reset countdowns. The Steps Monitor shows what Claude is doing: eight rings that circle as it uses its model, agents, memory, skills, files, browser, network and shell, a centre that pulses when something waits on you, and a running log of calls.",
   "author": {
     "name": "deguzmp",
