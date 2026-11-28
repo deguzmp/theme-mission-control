@@ -3,7 +3,7 @@
 
 import type { Figures } from '../figures'
 import { round } from '../svg'
-import { emblem } from './emblem'
+import { emblem, emblemState } from './emblem'
 import { processLog } from './processLog'
 import { RING_UNITS, progressRings } from './rings'
 
@@ -18,7 +18,7 @@ export function stepsMonitor(f: Figures, left: number, top: number): string {
   const logAt = `translate(${left} ${top + STEPS_WIDTH + LOG_GAP})`
 
   return (
-    `<g transform="${ringsAt}">${progressRings(f)}${emblem(f.isWaiting)}</g>` +
+    `<g transform="${ringsAt}">${progressRings(f)}${emblem(emblemState(f.isWaiting, f.isWorking))}</g>` +
     `<g transform="${logAt}">${processLog(f.log, STEPS_WIDTH)}</g>`
   )
 }

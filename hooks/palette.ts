@@ -16,8 +16,10 @@ export const DEFAULT_COLORS = {
   yellow: '#f5b400',
   /** The model at work, a busy or cold cache. */
   blue: '#3aa8ff',
-  /** The circle at the centre of the rings, at rest. */
-  emblem: '#cfd8e6',
+  /** The circle at the centre of the rings while idle: a blue glow, the same blue as `blue`. */
+  emblem: '#3aa8ff',
+  /** The circle while a turn runs: a yellow glow. */
+  emblemRunning: '#f5b400',
   /** The circle while something waits on the person: it pulses. */
   emblemWaiting: '#e5383b',
   /** Failed and blocked calls in the log. The same red as `emblemWaiting` and the app's `danger`. */

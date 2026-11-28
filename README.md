@@ -29,8 +29,11 @@ Shows the steps Claude takes in the current task.
   - Each ring is one step category: Model, Agents, Memory, Skills, Files, Browser, Network and Shell.
   - A ring circles while Claude works there.
   - A background task (such as a shell command sent to the background) keeps its ring circling slowly, and its log row open, until it finishes.
+- **Centre Circle:**
+  - Glows blue while Claude is idle.
+  - Glows yellow while Claude works on a turn.
 - **User Alert:**
-  - The circle in the middle pulses red while something waits on you, such as a permission prompt or a question.
+  - The circle pulses red while something waits on you, such as a permission prompt or a question.
 - **Process Log:**
   - Shows Claude's recent calls.
   - It shows names only (a command's description, the end of a path, a host).

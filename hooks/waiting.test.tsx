@@ -13,7 +13,8 @@ const BACKDROP = {
 const USAGE = { startedAt: 0, context: { tokens: 50_000, window: 1_000_000, percent: 5 }, rateLimits: [], cost: { usd: 0.5 } }
 
 const PULSING = /<circle class="wait" /
-const RESTING = /<circle r="72" fill="#cfd8e6"/
+/** The core, idle or running: drawn without the breathing class. */
+const RESTING = /<circle r="54" fill="#/
 
 test('the circle pulses while a question waits on the person, and rests once it is answered', async ($, on) => {
   mock.clock(on)

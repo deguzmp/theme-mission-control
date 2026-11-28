@@ -36,7 +36,7 @@ hooks/stats_monitor/      stats monitor
     resets.ts                 shared: resetCountdown, resetMoment
 hooks/steps_monitor/      steps monitor
   index.ts                  rings + emblem (scaled together), process log under them; STEPS_WIDTH, LOG_GAP
-  emblem.ts                 emblem component: the centre circle, resting, or pulsing while isWaiting: a soft radial-gradient glow that breathes (`.glow`) and a core (`.wait`); RADIUS, GLOW
+  emblem.ts                 emblem component: the centre circle, a core in a soft radial-gradient glow, in three states (`emblemState`): idle (steady blue, `emblem`), running while isWorking (steady yellow, `emblemRunning`), waiting while isWaiting (red, breathing: `.glow` and `.wait`); RADIUS, GLOW, CORE
   rings/index.ts            progress rings component: SPECS, ORDER (from STATIONS), HIDDEN, radii, nameOf, radiusOf
     ring.ts                   RingSpec; ringArc (dotted ring + spinning arc), ringName
     shell.ts, network.ts, browser.ts, files.ts, skills.ts, memory.ts, agents.ts, model.ts   one RingSpec each: name, spinsSlow; hue comes from RING_COLORS in hooks/stations.ts
@@ -48,7 +48,7 @@ hooks/steps_monitor/      steps monitor
 
 | File | What it holds | Open it to… |
 |---|---|---|
-| `hooks/palette.ts` | `DEFAULT_COLORS`, and `COLORS` (the defaults with `/theme-mission-control color` overrides laid over them by `applyColors`) and the `MONO` font, shared by every part, the emblem's colors (`emblem` at rest, `emblemWaiting` while it pulses), plus the HUD's own colors by group: `statsPanel` (the rounded panels), `displayClock`, `statsHeader` (SESSION/CACHE/USAGE), `statsLabels` (every label), `statsValues` (every value text, the bar percentages included), `sessionContextBar`, `usage5hBar`, `usage7dBar` (bar fills), `cacheBadgeWarm`/`Cold`/`Busy` (TEMP badges; the bar fills turn `cacheBadgeCold` once the cache is cold) | recolor anything drawn; recolor one HUD group alone |
+| `hooks/palette.ts` | `DEFAULT_COLORS`, and `COLORS` (the defaults with `/theme-mission-control color` overrides laid over them by `applyColors`) and the `MONO` font, shared by every part, the emblem's colors (`emblem` while idle, `emblemRunning` while a turn runs, `emblemWaiting` while it pulses), plus the HUD's own colors by group: `statsPanel` (the rounded panels), `displayClock`, `statsHeader` (SESSION/CACHE/USAGE), `statsLabels` (every label), `statsValues` (every value text, the bar percentages included), `sessionContextBar`, `usage5hBar`, `usage7dBar` (bar fills), `cacheBadgeWarm`/`Cold`/`Busy` (TEMP badges; the bar fills turn `cacheBadgeCold` once the cache is cold) | recolor anything drawn; recolor one HUD group alone |
 | `hooks/svg.ts` | Helpers: `round`, `Ids` (clip-path ids), `esc` (makes text safe in SVG), `cutTo` | rarely |
 
 ### Data and engine
@@ -65,6 +65,7 @@ hooks/steps_monitor/      steps monitor
 | File | What it is |
 |---|---|
 | `hooks/colors.test.tsx` | Test: `/theme-mission-control color` sets a color (any case), redraws, rejects bad names and values, and resets one or all |
+| `hooks/emblem.test.ts` | Test: the circle's state (idle, running, waiting wins), its color in each, and that only the waiting circle breathes |
 | `hooks/waiting.test.tsx` | Test: the emblem pulses while a question waits on the person, and rests once it is answered |
 | `hooks/rings.test.tsx` | Test: a shell call lights the Shell ring, name and log row; the ring darkens after `LIT_MS`; the next task resets names; a skill lights Skills (a memory skill lights Memory); an Agent call and a subagent's steps light Agents |
 | `hooks/background.test.tsx` | Tests: a background shell's row and ring stay lit until TaskStop, until its notice, or until `TASK_MAX_MS` passes |

@@ -1,34 +1,56 @@
-// The emblem component: a circle at the centre of the rings. It rests while Claude works or idles, and pulses while
-// something waits on the person: a permission prompt, a question, or a plan to approve. Drawn around (0, 0), in the
-// rings' own units. The pulse is CSS (`.glow` and `.wait` in scene.ts), so it costs no redraws, and stops under reduced motion,
-// where the waiting circle still reads apart by its colour and fill.
+// The emblem component: a circle at the centre of the rings, drawn as a solid core inside a soft glow, in one of three
+// states. Drawn around (0, 0), in the rings' own units.
+//
+// - Idle: a steady blue glow and a dim core.
+// - Running (a turn under way): a steady yellow glow and a bright core.
+// - Waiting (a permission prompt, a question, or a plan to approve): a red glow and core that breathe together. This wins
+//   over running, and is the only state that moves, so it stands out. The breathing is CSS (`.glow` and `.wait` in
+//   scene.ts), so it costs no redraws, and stops under reduced motion, where the waiting circle still reads apart by its
+//   colour.
 
 import { COLORS } from '../palette'
 
 /** The circle's radius, in the rings' own units. 72 leaves room inside the innermost ring (radius 118). */
 const RADIUS = 72
-/** How far the waiting glow reaches, as a multiple of RADIUS. It fades to nothing at its edge, inside the inner ring. */
+/** How far the glow reaches, as a multiple of RADIUS. It fades to nothing at its edge, inside the inner ring. */
 const GLOW = 1.45
-/** The waiting core's radius, as a multiple of RADIUS. */
+/** The core's radius, as a multiple of RADIUS. */
 const CORE = 0.75
 
-export function emblem(isWaiting: boolean): string {
-  if (!isWaiting) {
-    return `<circle r="${RADIUS}" fill="${COLORS.emblem}" fill-opacity=".06" stroke="${COLORS.emblem}" stroke-opacity=".55" stroke-width="3"/>`
-  }
+export type EmblemState = 'idle' | 'running' | 'waiting'
 
-  const red = COLORS.emblemWaiting
+/** How each state looks: its colour, how strong its glow is at the centre, and how solid its core is. */
+type Look = { color: string; glow: number; core: number; breathes: boolean }
+
+function lookOf(state: EmblemState): Look {
+  switch (state) {
+    case 'waiting':
+      return { color: COLORS.emblemWaiting, glow: 0.3, core: 0.85, breathes: true }
+    case 'running':
+      return { color: COLORS.emblemRunning, glow: 0.26, core: 0.8, breathes: false }
+    case 'idle':
+      return { color: COLORS.emblem, glow: 0.14, core: 0.28, breathes: false }
+  }
+}
+
+export function emblemState(isWaiting: boolean, isWorking: boolean): EmblemState {
+  return isWaiting ? 'waiting' : isWorking ? 'running' : 'idle'
+}
+
+export function emblem(state: EmblemState): string {
+  const { color, glow, core, breathes } = lookOf(state)
 
   return (
-    // A soft glow that fades out from the centre and slowly brightens and dims (`.glow`), under a core that breathes
-    // with it (`.wait`). No outline: the gradient has no hard edge, so nothing flashes. Only one emblem is ever drawn,
-    // so its gradient id is fixed.
+    // A glow that fades out from the centre with no hard edge, under a solid core. Only one emblem is ever drawn, so its
+    // gradient id is fixed.
     `<defs><radialGradient id="emblem-glow">` +
-    `<stop offset="0" stop-color="${red}" stop-opacity=".3"/>` +
-    `<stop offset=".7" stop-color="${red}" stop-opacity=".14"/>` +
-    `<stop offset="1" stop-color="${red}" stop-opacity="0"/>` +
+    `<stop offset="0" stop-color="${color}" stop-opacity="${glow}"/>` +
+    `<stop offset=".7" stop-color="${color}" stop-opacity="${round2(glow * 0.47)}"/>` +
+    `<stop offset="1" stop-color="${color}" stop-opacity="0"/>` +
     `</radialGradient></defs>` +
-    `<circle class="glow" r="${RADIUS * GLOW}" fill="url(#emblem-glow)"/>` +
-    `<circle class="wait" r="${RADIUS * CORE}" fill="${red}" fill-opacity=".85"/>`
+    `<circle${breathes ? ' class="glow"' : ''} r="${RADIUS * GLOW}" fill="url(#emblem-glow)"/>` +
+    `<circle${breathes ? ' class="wait"' : ''} r="${RADIUS * CORE}" fill="${color}" fill-opacity="${core}"/>`
   )
 }
+
+const round2 = (n: number): number => Math.round(n * 100) / 100
