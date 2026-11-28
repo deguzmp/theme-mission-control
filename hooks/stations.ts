@@ -14,14 +14,15 @@ export const STATIONS: readonly Station[] = ['model', 'agents', 'files', 'browse
  * ring file reads its hue from ringHue. Give a ring a new name of its own by adding it to DEFAULT_COLORS first.
  */
 export const RING_COLORS: Record<Station, ColorName> = {
+  // Alternating outermost first (STATIONS order), so neighbouring rings stand apart.
   model: 'yellow',
-  agents: 'yellow',
+  agents: 'blue',
   files: 'yellow',
-  browser: 'yellow',
+  browser: 'blue',
   network: 'yellow',
-  shell: 'yellow',
+  shell: 'blue',
   memory: 'yellow',
-  skills: 'yellow',
+  skills: 'blue',
 }
 
 /** A station's ring colour, read from COLORS at draw time so a colour set with /theme-mission-control color reaches it. */

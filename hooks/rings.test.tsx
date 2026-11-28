@@ -1,5 +1,11 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
-import { radiusOf } from './steps_monitor/rings'
+import { DEFAULT_COLORS } from './palette'
+import { RING_COLORS, type Station } from './stations'
+import { nameOf, radiusOf } from './steps_monitor/rings'
+
+/** A station's name lit in its ring's own colour, or dim. */
+const lit = (station: Station): RegExp => new RegExp(`font-weight="700" fill="${DEFAULT_COLORS[RING_COLORS[station]]}">${nameOf(station)}</text>`)
+const dim = (name: string): RegExp => new RegExp(`font-weight="400" fill="#8a96ab">${name}</text>`)
 
 const BACKDROP = {
   plugin: 'theme-mission-control',
@@ -10,7 +16,7 @@ const BACKDROP = {
 
 const USAGE = { startedAt: 0, context: { tokens: 50_000, window: 1_000_000, percent: 5 }, rateLimits: [], cost: { usd: 0.5 } }
 
-const LIT_SHELL = /font-weight="700" fill="#f5b400">Shell<\/text>/
+const LIT_SHELL = lit('shell')
 const DIM_SHELL = /font-weight="400" fill="#8a96ab">Shell<\/text>/
 
 test('a shell call lights the Shell ring and its name, and the name stays lit after the ring goes dark', async ($, on) => {
@@ -33,7 +39,7 @@ test('a shell call lights the Shell ring and its name, and the name stays lit af
 
   await $.tool.call({ tool: 'Bash', command: 'npm run build', description: 'Build the site & check it' })
 
-  // Right after the call: the ring circles (a spinning arc in yellow) and the name is lit.
+  // Right after the call: the ring circles (a spinning arc in its colour) and the name is lit.
   ui = await $.ui.mount(BACKDROP)
   source = String((await ui.find({ type: 'Svg' }))?.props.source)
   expect(source).toMatch(LIT_SHELL)
@@ -85,8 +91,6 @@ async function started($: Parameters<TestBody>[0], on: Parameters<TestBody>[1]) 
   return { draw, settle }
 }
 
-const lit = (name: string): RegExp => new RegExp(`font-weight="700" fill="#f5b400">${name}</text>`)
-const dim = (name: string): RegExp => new RegExp(`font-weight="400" fill="#8a96ab">${name}</text>`)
 
 test('a skill lights the Skills ring, and a memory skill lights Memory instead', async ($, on) => {
   const { draw, settle } = await started($, on)
@@ -94,7 +98,7 @@ test('a skill lights the Skills ring, and a memory skill lights Memory instead',
 
   await $.tool.call({ tool: 'Skill', skill: 'frontend-design' } as never)
   let source = await draw()
-  expect(source).toMatch(lit('Skills'))
+  expect(source).toMatch(lit('skills'))
   expect(source).toMatch(new RegExp(`class="spin" r="${radiusOf('skills')}"`))
   expect(source).toMatch(dim('Memory'))
 
@@ -102,7 +106,7 @@ test('a skill lights the Skills ring, and a memory skill lights Memory instead',
   await $.turn.start({ turnId: 't2', prompt: 'again' } as never)
   await $.tool.call({ tool: 'Skill', skill: 'brain:remember' } as never)
   source = await draw()
-  expect(source).toMatch(lit('Memory'))
+  expect(source).toMatch(lit('memory'))
   expect(source).toMatch(dim('Skills'))
 })
 
@@ -115,12 +119,12 @@ test('handing work to a subagent and its steps light the Agents ring; the main l
 
   await step()
   let source = await draw()
-  expect(source).toMatch(lit('Model'))
+  expect(source).toMatch(lit('model'))
   expect(source).toMatch(dim('Agents'))
 
   await $.tool.call({ tool: 'Agent', description: 'Survey the hooks', prompt: 'look' } as never)
   source = await draw()
-  expect(source).toMatch(lit('Agents'))
+  expect(source).toMatch(lit('agents'))
   expect(source).toMatch(new RegExp(`class="spin slow" r="${radiusOf('agents')}"`))
   expect(source).toMatch(/>Agents<\/text><text [^>]*>Survey the hooks<\/text>/)
 
@@ -130,6 +134,6 @@ test('handing work to a subagent and its steps light the Agents ring; the main l
   expect(await draw()).toMatch(dim('Agents'))
   await step('agent-1')
   source = await draw()
-  expect(source).toMatch(lit('Agents'))
+  expect(source).toMatch(lit('agents'))
   expect(source).toMatch(new RegExp(`class="spin slow" r="${radiusOf('agents')}"`))
 })
