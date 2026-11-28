@@ -59,7 +59,7 @@ export function processLog(log: readonly LogEntry[], width: number): string {
   const body = rows
     .map(({ entry, more }, i) => {
       const y = LOG_PAD + LOG_FONT + (i + 1.4) * LOG_LINE
-      const color = entry.status === 'run' ? COLORS.blue : entry.status === 'ok' ? COLORS.head : COLORS.red
+      const color = entry.status === 'run' ? COLORS.yellow : entry.status === 'ok' ? COLORS.head : COLORS.red
       const opacity = entry.status === 'ok' ? 0.72 : 1
       const mark = entry.status === 'run' ? '●' : entry.status === 'ok' ? '·' : '✕'
       const suffix = more > 0 ? `  +${more}` : ''

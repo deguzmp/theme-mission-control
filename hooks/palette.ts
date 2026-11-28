@@ -12,9 +12,9 @@ export const DEFAULT_COLORS = {
   head: '#cfd8e6',
   dim: '#8a96ab',
   ring: '#cfd8e6',
-  /** Tools at work, filled bars, the clock. */
+  /** Tools at work, running rows in the log, filled bars, the clock. */
   yellow: '#f5b400',
-  /** The model at work, running rows, a busy or cold cache. */
+  /** The model at work, a busy or cold cache. */
   blue: '#3aa8ff',
   /** The circle at the centre of the rings, at rest. */
   emblem: '#cfd8e6',
